@@ -43,7 +43,6 @@ flowchart TD
     I -.-> D
     I -.-> F
 ```
-
 ### 3.2 Data Flow
 
 1. Source CSV files are loaded into the Bronze layer through SSIS.
@@ -68,7 +67,6 @@ flowchart TD
     J --> K["Eight Analytical Queries"]
     J --> L["Data Quality Test Suite"]
 ```
-
 ## 4. Source Dataset
 
 The project uses the Olist Brazilian E-Commerce Public Dataset.
@@ -150,22 +148,21 @@ See `sql/silver/README.md` for script details.
 ## 7. Gold Layer
 
 The Gold layer contains dimensional and fact tables designed for analytical queries.
-
 ### 7.1 Dimensions
 
 | Dimension | Records |
 |---|---:|
-| `gold.dim_customer` | 96,352 |
-| `gold.dim_product` | 32,951 |
-| `gold.dim_seller` | 3,095 |
-| `gold.dim_date` | 1,827 |
-
-The warehouse also includes geography, order-status and payment-type dimensions.
-
-The customer dimension implements **Slowly Changing Dimension Type 2 (SCD Type 2)** to preserve customer history.
+| `gold.dim_customer` | 96,353 |
+| `gold.dim_product` | 32,952 |
+| `gold.dim_seller` | 3,096 |
+| `gold.dim_date` | 1,828 |
+| `gold.dim_geography` | 19,016 |
+| `gold.dim_order_status` | 9 |
+| `gold.dim_payment_type` | 6 |
 
 All seven dimensions include an Unknown member with surrogate key `-1`.
 
+The customer dimension implements **Slowly Changing Dimension Type 2 (SCD Type 2)** to preserve customer history.
 ### 7.2 Fact Tables
 
 | Fact table | Records |
@@ -283,6 +280,10 @@ flowchart TD
 Olist_capstone_project/
 │
 ├── docs/
+│   ├── olist_medallion_architecture.drawio
+│   ├── olist_medallion_architecture.png
+│   ├── olist_ssis_orchestration.drawio
+│   ├── olist_ssis_orchestration.png
 │   ├── data_dictionary.md
 │   ├── data_lineage.md
 │   └── design_decisions.md
@@ -294,6 +295,11 @@ Olist_capstone_project/
 │   └── etl/
 │
 ├── ssis/
+│   ├── 00_master.dtsx
+│   ├── Olist_SSIS_dwh.dtsx
+│   ├── Olist_capstone_project.dtproj
+│   ├── Olist_capstone_project.sln
+│   └── sql/
 │
 ├── tests/
 │   └── 01_data_quality_tests.sql
@@ -302,17 +308,20 @@ Olist_capstone_project/
 └── .gitignore
 ```
 
+
 ## 12. Running the Project
 
 1. Install SQL Server and the required SSIS development tools.
 2. Obtain the Olist source dataset.
 3. Configure the SSIS project parameter `source_folder` to the directory containing the nine CSV files.
 4. Configure the `MATOMELA` connection manager for the local SQL Server instance.
-5. Open the SSIS solution in the `ssis/` directory.
-6. Execute the SSIS package to load Bronze and run its configured Silver geolocation processing.
-7. Execute the remaining Silver and Gold SQL scripts in the appropriate order.
-8. Execute the ETL logging scripts and data quality test suite.
-9. Run the analytical queries against the Gold layer.
+5. Open `Olist_capstone_project.sln` from the `ssis/` directory in Visual Studio.
+6. Set `00_master.dtsx` as the startup package.
+7. Execute `00_master.dtsx`. The master package orchestrates the Bronze load, Silver geolocation processing, Silver review deduplication, Gold dimension loads and Gold fact loads.
+8. Execute `tests/01_data_quality_tests.sql` to validate the warehouse.
+9. Run the analytical queries in `sql/gold/10_analytics_queries.sql`.
+
+The ETL batch logging framework is provided separately in `sql/etl/` and can be configured and executed independently of the master package.
 
 Refer to the README files in the individual SQL layer directories for further implementation details.
 
@@ -323,7 +332,8 @@ Additional project documentation is available in the `docs/` directory:
 - `data_dictionary.md` — Gold dimension and fact table definitions, columns, data types and descriptions.
 - `data_lineage.md` — Source-to-target data flow, transformations and record-count information.
 - `design_decisions.md` — Documented transformation choices, data-quality findings and design rationale.
-
+- `olist_medallion_architecture.drawio` and `olist_medallion_architecture.png` — Editable and exported Medallion architecture diagrams.
+- `olist_ssis_orchestration.drawio` and `olist_ssis_orchestration.png` — Editable and exported master package orchestration diagrams.
 ## 14. Project Outcome
 
 The project demonstrates practical data engineering concepts, including:
